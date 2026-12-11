@@ -12,4 +12,4 @@ Report it privately instead: open the repository's **Security** tab and click **
 
 ## Scope
 
-Pocket Tasks has no server and no accounts. Tasks are stored only in your own browser's `localStorage` and are never sent anywhere. Issues such as cross-site scripting through task titles are in scope.
+Pocket Tasks has no server and no accounts. Tasks are stored only in your own browser's `localStorage` and are never sent anywhere. The production build sets a strict Content Security Policy that blocks requests to any other site. Issues such as cross-site scripting through task titles or backup files, or anything that lets data leave the device, are in scope.

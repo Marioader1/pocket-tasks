@@ -81,3 +81,62 @@ export function parseFilter(hash: string): Filter {
   const value = hash.replace(/^#\/?/, '');
   return value === 'active' || value === 'completed' ? value : 'all';
 }
+
+/** True if a value has the shape of a saved task. Extra fields are allowed and kept. */
+export function isTask(value: unknown): value is Task {
+  if (typeof value !== 'object' || value === null) return false;
+  const v = value as Record<string, unknown>;
+  return (
+    typeof v.id === 'string' &&
+    v.id !== '' &&
+    typeof v.title === 'string' &&
+    typeof v.completed === 'boolean' &&
+    typeof v.createdAt === 'number' &&
+    Number.isFinite(v.createdAt)
+  );
+}
+
+/** Drops later tasks that reuse an earlier task's id. */
+export function dedupeTasks(tasks: readonly Task[]): readonly Task[] {
+  const seen = new Set<string>();
+  const out = tasks.filter((t) => (seen.has(t.id) ? false : (seen.add(t.id), true)));
+  return out.length === tasks.length ? tasks : out;
+}
+
+export interface RemovedTask {
+  task: Task;
+  /** Position the task had before it was removed. */
+  index: number;
+}
+
+/** Lists the tasks present in `before` but missing from `after`, with their old positions. */
+export function findRemoved(before: readonly Task[], after: readonly Task[]): RemovedTask[] {
+  const kept = new Set(after.map((t) => t.id));
+  const removed: RemovedTask[] = [];
+  before.forEach((task, index) => {
+    if (!kept.has(task.id)) removed.push({ task, index });
+  });
+  return removed;
+}
+
+/** Puts removed tasks back at their old positions (undo). Tasks that already exist are skipped. */
+export function restoreTasks(tasks: readonly Task[], removed: readonly RemovedTask[]): readonly Task[] {
+  const present = new Set(tasks.map((t) => t.id));
+  const next = [...tasks];
+  for (const { task, index } of [...removed].sort((a, b) => a.index - b.index)) {
+    if (present.has(task.id)) continue;
+    next.splice(Math.min(index, next.length), 0, task);
+    present.add(task.id);
+  }
+  return next.length === tasks.length ? tasks : next;
+}
+
+/** Adds incoming tasks whose ids are new. Existing tasks always win, so nothing is overwritten. */
+export function mergeTasks(
+  tasks: readonly Task[],
+  incoming: readonly Task[],
+): { tasks: readonly Task[]; added: number } {
+  const present = new Set(tasks.map((t) => t.id));
+  const fresh = dedupeTasks(incoming).filter((t) => !present.has(t.id));
+  return fresh.length === 0 ? { tasks, added: 0 } : { tasks: [...tasks, ...fresh], added: fresh.length };
+}

@@ -4,15 +4,32 @@ import {
   clearCompleted,
   countActive,
   filterTasks,
+  findRemoved,
+  mergeTasks,
   parseFilter,
   removeTask,
   renameTask,
+  restoreTasks,
   toggleAll,
   toggleTask,
   type Filter,
+  type RemovedTask,
   type Task,
 } from './tasks.ts';
 import { STORAGE_KEY, defaultStorage, loadTasks, saveTasks } from './storage.ts';
+import { BackupError, MAX_BACKUP_BYTES, backupFileName, createBackup, parseBackup } from './backup.ts';
+
+/** How long the undo message stays up. */
+export const UNDO_TIMEOUT_MS = 8000;
+
+const NO_STORAGE_MESSAGE =
+  'This browser isn’t letting Pocket Tasks save, so your tasks will be gone when you close this tab.';
+const SAVE_FAILED_MESSAGE =
+  'Your latest change couldn’t be saved. Your browser’s storage may be full. Use “Export backup” to keep a copy.';
+
+function plural(n: number, word: string): string {
+  return `${n} ${word}${n === 1 ? '' : 's'}`;
+}
 
 export interface AppOptions {
   /** Where tasks are saved. Defaults to localStorage; pass null to disable saving. */
@@ -35,6 +52,7 @@ const TEMPLATE = `
         <button type="submit" class="add-button">Add</button>
       </form>
     </header>
+    <p class="notice" role="alert" hidden></p>
     <section class="main" hidden>
       <div class="toggle-all-row">
         <input id="toggle-all" class="toggle-all" type="checkbox" />
@@ -52,7 +70,24 @@ const TEMPLATE = `
       </nav>
       <button type="button" class="clear-completed">Clear completed</button>
     </footer>
+    <div class="toast" role="status" aria-live="polite" hidden>
+      <span class="toast-message"></span>
+      <button type="button" class="toast-undo" hidden>Undo</button>
+    </div>
   </main>
+  <div class="app-meta">
+    <div class="data-tools">
+      <button type="button" class="export-backup">Export backup</button>
+      <label class="import-backup">
+        Import backup
+        <input type="file" class="import-input visually-hidden" accept=".json,application/json" />
+      </label>
+    </div>
+    <p class="about">
+      Saved only in this browser · Works offline ·
+      <a href="https://github.com/Marioader1/pocket-tasks">Open source</a> · v${__APP_VERSION__}
+    </p>
+  </div>
 `;
 
 function query<T extends Element>(root: ParentNode, selector: string): T {
@@ -79,15 +114,65 @@ export function createApp(root: HTMLElement, options: AppOptions = {}): App {
   const count = query<HTMLElement>(root, '.count');
   const clearButton = query<HTMLButtonElement>(root, '.clear-completed');
   const filterLinks = Array.from(root.querySelectorAll<HTMLAnchorElement>('.filters a'));
+  const notice = query<HTMLElement>(root, '.notice');
+  const toast = query<HTMLElement>(root, '.toast');
+  const toastMessage = query<HTMLElement>(root, '.toast-message');
+  const undoButton = query<HTMLButtonElement>(root, '.toast-undo');
+  const exportButton = query<HTMLButtonElement>(root, '.export-backup');
+  const importInput = query<HTMLInputElement>(root, '.import-input');
 
   let tasks: readonly Task[] = loadTasks(storage);
   let filter: Filter = parseFilter(window.location.hash);
   let editingId: string | null = null;
+  let undoable: RemovedTask[] = [];
+  let toastTimer: ReturnType<typeof setTimeout> | undefined;
+  let askedToPersist = false;
 
-  function update(next: readonly Task[]): void {
+  function setNotice(message: string): void {
+    notice.textContent = message;
+    notice.hidden = message === '';
+  }
+
+  function hideToast(): void {
+    clearTimeout(toastTimer);
+    toast.hidden = true;
+    undoable = [];
+  }
+
+  function showToast(message: string, removed: RemovedTask[] = []): void {
+    clearTimeout(toastTimer);
+    undoable = removed;
+    toastMessage.textContent = message;
+    undoButton.hidden = removed.length === 0;
+    toast.hidden = false;
+    toastTimer = setTimeout(hideToast, UNDO_TIMEOUT_MS);
+  }
+
+  /** Asks the browser not to clear our storage when space runs low. Real localStorage only. */
+  function protectStorage(): void {
+    if (askedToPersist || options.storage !== undefined) return;
+    askedToPersist = true;
+    const s = typeof navigator === 'undefined' ? undefined : navigator.storage;
+    if (!s?.persist || !s.persisted) return;
+    s.persisted()
+      .then((already) => already || s.persist())
+      .catch(() => {});
+  }
+
+  function update(next: readonly Task[], { offerUndo = true } = {}): void {
+    const removed = findRemoved(tasks, next);
     tasks = next;
-    saveTasks(tasks, storage);
+    if (storage) {
+      const saved = saveTasks(tasks, storage);
+      setNotice(saved ? '' : SAVE_FAILED_MESSAGE);
+      if (saved && tasks.length > 0) protectStorage();
+    }
     render();
+    if (offerUndo && removed.length > 0) {
+      const message =
+        removed.length === 1 ? `Deleted “${removed[0].task.title}”` : `Deleted ${plural(removed.length, 'task')}`;
+      showToast(message, removed);
+    }
   }
 
   function findItem(id: string): HTMLLIElement | undefined {
@@ -154,6 +239,7 @@ export function createApp(root: HTMLElement, options: AppOptions = {}): App {
     toggleAllBox.checked = hasTasks && active === 0;
     count.textContent = `${active} ${active === 1 ? 'task' : 'tasks'} left`;
     clearButton.hidden = completed === 0;
+    exportButton.hidden = !hasTasks;
 
     for (const link of filterLinks) {
       if (link.dataset.filter === filter) link.setAttribute('aria-current', 'page');
@@ -249,6 +335,42 @@ export function createApp(root: HTMLElement, options: AppOptions = {}): App {
     }
   });
 
+  undoButton.addEventListener('click', () => {
+    const removed = undoable;
+    hideToast();
+    if (removed.length > 0) update(restoreTasks(tasks, removed), { offerUndo: false });
+    input.focus();
+  });
+
+  exportButton.addEventListener('click', () => {
+    const url = URL.createObjectURL(new Blob([createBackup(tasks)], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = backupFileName();
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  });
+
+  importInput.addEventListener('change', async () => {
+    const file = importInput.files?.[0];
+    importInput.value = '';
+    if (!file) return;
+    try {
+      if (file.size > MAX_BACKUP_BYTES) throw new BackupError('That file is too large to be a Pocket Tasks backup.');
+      const result = mergeTasks(tasks, parseBackup(await file.text()));
+      if (result.added > 0) update(result.tasks);
+      showToast(
+        result.added > 0
+          ? `Imported ${plural(result.added, 'task')}.`
+          : 'Nothing new to import. Every task in that file is already here.',
+      );
+    } catch (error) {
+      showToast(error instanceof BackupError ? error.message : 'That file couldn’t be read.');
+    }
+  });
+
   const onHashChange = (): void => {
     filter = parseFilter(window.location.hash);
     render();
@@ -265,10 +387,12 @@ export function createApp(root: HTMLElement, options: AppOptions = {}): App {
   window.addEventListener('hashchange', onHashChange);
   window.addEventListener('storage', onStorage);
 
+  if (!storage) setNotice(NO_STORAGE_MESSAGE);
   render();
 
   return {
     destroy() {
+      clearTimeout(toastTimer);
       window.removeEventListener('hashchange', onHashChange);
       window.removeEventListener('storage', onStorage);
       root.replaceChildren();

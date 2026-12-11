@@ -79,7 +79,7 @@ button {
 
 .app {
   width: min(100% - 2rem, 40rem);
-  margin: clamp(1.5rem, 6vw, 4rem) auto;
+  margin: clamp(1.5rem, 6vw, 4rem) auto 1.25rem;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -281,18 +281,116 @@ button {
   text-decoration: underline;
 }
 
+.notice {
+  margin: 0;
+  padding: 0.75rem 1.5rem;
+  border-top: 1px solid var(--border);
+  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  max-width: min(100% - 2rem, 32rem);
+  padding: 0.65rem 0.75rem 0.65rem 1rem;
+  border-radius: 10px;
+  background: var(--text);
+  color: var(--surface);
+  box-shadow: var(--shadow);
+  font-size: 0.95rem;
+  transform: translateX(-50%);
+}
+
+.toast-message {
+  overflow-wrap: anywhere;
+}
+
+.toast-undo {
+  flex: none;
+  padding: 0.3rem 0.75rem;
+  border: 0;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 600;
+}
+
+.toast-undo:hover {
+  background: var(--accent-hover);
+}
+
+.app-meta {
+  width: min(100% - 2rem, 40rem);
+  margin: 0 auto 2rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.data-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.export-backup,
+.import-backup {
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.export-backup:hover,
+.import-backup:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.import-backup:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.about {
+  margin: 0;
+}
+
+.about a {
+  color: inherit;
+}
+
 @media (max-width: 480px) {
   .app {
     width: 100%;
     margin: 0;
-    min-height: 100vh;
     border: 0;
     border-radius: 0;
     box-shadow: none;
   }
 
+  body {
+    background: var(--surface);
+  }
+
   .footer {
     justify-content: center;
+  }
+
+  .app-meta {
+    margin: 1.5rem auto;
   }
 
   .edit,

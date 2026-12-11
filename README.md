@@ -1,8 +1,23 @@
 # Pocket Tasks
 
-A tiny, fast, offline-friendly to-do app. No account, no server: your tasks stay in your browser.
+A small, dependable to-do app. It works offline, needs no account, and your tasks never leave your device.
 
 ![Pocket Tasks screenshot](docs/screenshot.png)
+
+## Built to be depended on
+
+Pocket Tasks is meant to be the boring, reliable kind of tool you stop thinking about.
+
+- **Works offline.** After the first visit the whole app is cached on your device. It opens instantly with or without a connection, and you can install it to your home screen or desktop.
+- **Your data stays yours.** No account, no analytics, no server. A strict Content Security Policy stops the page from contacting any other site, so your tasks can't be sent anywhere.
+- **It doesn't lose your tasks.**
+  - Deleting a task, clearing completed tasks or emptying a title can be undone.
+  - If your browser refuses to save (for example, storage is full), the app tells you instead of failing silently.
+  - If saved data is ever damaged, the app copies it aside before anything can overwrite it.
+  - It asks the browser to keep its storage when space runs low.
+- **You can always leave.** **Export backup** downloads your tasks as plain JSON. **Import backup** merges them back in without overwriting anything. The format is [documented](docs/data-format.md).
+- **Updates never surprise you.** New versions download in the background and apply the next time you open the app, never mid-use. Saved data from older versions always keeps working; see [compatibility](docs/data-format.md#compatibility-promise).
+- **Little to break.** No runtime dependencies. Every change runs unit tests, page tests, and real-browser tests (including an offline test) before it ships.
 
 ## Features
 
@@ -10,6 +25,8 @@ A tiny, fast, offline-friendly to-do app. No account, no server: your tasks stay
 - Filter by **All**, **Active** or **Completed** (the filter lives in the URL, so it is bookmarkable)
 - Mark all tasks complete in one click, and clear completed tasks
 - Saved in your browser with `localStorage`, and kept in sync across open tabs
+- Undo for deletions, plus backup export and import
+- Works offline and can be installed as an app
 - Keyboard and screen-reader friendly
 - Light and dark mode that follows your system setting
 - No tracking, no analytics, no server
@@ -39,8 +56,9 @@ Then open the local URL that Vite prints.
 | `npm run build`      | Type-check and build to `dist/`                |
 | `npm run preview`    | Serve the production build locally             |
 | `npm run typecheck`  | Run the TypeScript compiler without emitting   |
-| `npm test`           | Run the test suite once                        |
+| `npm test`           | Run the unit and page tests once               |
 | `npm run test:watch` | Run tests in watch mode                        |
+| `npm run test:e2e`   | Build, then run real-browser tests (Playwright) |
 
 ## Project structure
 
@@ -48,10 +66,15 @@ Then open the local URL that Vite prints.
 index.html        App shell
 src/main.ts       Entry point: mounts the app
 src/app.ts        Rendering and event handling
-src/tasks.ts      Pure task logic (add, toggle, rename, filter, ...)
-src/storage.ts    Loading and saving tasks in localStorage
+src/tasks.ts      Pure task logic (add, toggle, rename, filter, undo, merge, ...)
+src/storage.ts    Loading and saving tasks in localStorage, without ever losing data
+src/backup.ts     Backup export and import
+src/service-worker.js  Offline support (the build fills in the file list)
 src/style.css     Styles, including dark mode
-src/*.test.ts     Tests, kept next to the code they cover
+src/*.test.ts     Unit and page tests, kept next to the code they cover
+e2e/              Real-browser tests of the production build
+public/           Icons and the install manifest
+docs/             Data format and screenshots
 ```
 
 ## Deploying

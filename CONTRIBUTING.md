@@ -23,6 +23,7 @@ Thanks for helping out! Bug reports, ideas and pull requests are all welcome.
    npm run typecheck
    npm test
    npm run build
+   npm run test:e2e   # real-browser tests; first time: npx playwright install chromium
    ```
 
 4. Open a pull request against `main` and fill in the template.
@@ -33,6 +34,16 @@ Thanks for helping out! Bug reports, ideas and pull requests are all welcome.
 - Write commit messages in the imperative, ideally with a type prefix: `feat: add due dates`, `fix: keep focus after editing`, `docs: clarify deploy steps`.
 - Keep the app dependency-free at runtime and accessible by keyboard and screen reader.
 - Update the README and `CHANGELOG.md` when behaviour changes.
+
+## Reliability rules
+
+People rely on this app for their daily tasks, so a few rules are firm:
+
+- **Never lose user data.** Any change to how tasks are stored must keep reading the old format; see the [compatibility promise](docs/data-format.md#compatibility-promise). Add a test that loads data saved by the previous version.
+- **Anything that removes tasks must be undoable**, or ask first.
+- **No requests to other sites.** No analytics, fonts, CDNs or APIs. The Content Security Policy in `vite.config.ts` enforces this; don't loosen it.
+- **No runtime dependencies.** Dev dependencies are fine.
+- **No surprise updates.** Don't reload the page or change behaviour while someone is using it.
 
 ## Code of Conduct
 
