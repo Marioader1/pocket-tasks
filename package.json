@@ -19,7 +19,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",
-    "@types/node": "^22.20.8",
+    "@types/node": "^26.6.11",
     "jsdom": "^31.2.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.2",
