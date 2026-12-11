@@ -1,0 +1,25 @@
+{
+  "name": "pocket-tasks",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A tiny, fast, offline-friendly to-do app. No account, no server: your tasks stay in your browser.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "jsdom": "^31.2.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}
