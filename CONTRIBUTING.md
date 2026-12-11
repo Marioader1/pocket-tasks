@@ -43,6 +43,8 @@ Releases are automatic. To ship a new version:
 2. Move the notes from `[Unreleased]` in `CHANGELOG.md` into a new `## [x.y.z] - YYYY-MM-DD` section.
 3. Merge to `main`. Once CI passes, the Release workflow creates the `vx.y.z` tag and a GitHub Release with those notes and a zip of the built app. It fails with a clear error if the changelog section is missing.
 
+Maintainers: repository settings and other owner-only steps are in [docs/maintaining.md](docs/maintaining.md).
+
 ## Reliability rules
 
 People rely on this app for their daily tasks, so a few rules are firm:
