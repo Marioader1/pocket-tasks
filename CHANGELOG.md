@@ -41,5 +41,5 @@ This release is about being safe to rely on day to day.
 - GitHub Actions for CI and GitHub Pages deployment.
 
 [Unreleased]: https://github.com/Marioader1/pocket-tasks/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/Marioader1/pocket-tasks/compare/v0.1.0...v1.0.0
-[0.1.0]: https://github.com/Marioader1/pocket-tasks/releases/tag/v0.1.0
+[1.0.0]: https://github.com/Marioader1/pocket-tasks/releases/tag/v1.0.0
+[0.1.0]: https://github.com/Marioader1/pocket-tasks/tree/4e55e2ee6a263c36e06be3bde6a5c06a5a09b941
