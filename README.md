@@ -16,7 +16,7 @@ A tiny, fast, offline-friendly to-do app. No account, no server: your tasks stay
 
 ## Demo
 
-Once GitHub Pages is enabled, the app is published at `https://Marioader1.github.io/pocket-tasks/`.
+Try it live: **[marioader1.github.io/pocket-tasks](https://marioader1.github.io/pocket-tasks/)**
 
 ## Getting started
 
