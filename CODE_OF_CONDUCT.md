@@ -21,7 +21,6 @@ Not acceptable:
 
 If you experience or witness unacceptable behaviour, please contact the maintainers privately. All reports are reviewed promptly and kept confidential.
 
-<!-- TODO (maintainers): add a private contact email for conduct reports here. -->
-Contact: _to be added by the maintainers_
+Contact: [callmebader20122012@gmail.com](mailto:callmebader20122012@gmail.com)
 
 Maintainers may remove, edit or reject contributions, and may temporarily or permanently ban anyone whose behaviour breaks this Code of Conduct.

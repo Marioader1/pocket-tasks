@@ -16,14 +16,14 @@ A tiny, fast, offline-friendly to-do app. No account, no server: your tasks stay
 
 ## Demo
 
-Once GitHub Pages is enabled, the app is published at `https://<owner>.github.io/pocket-tasks/`.
+Once GitHub Pages is enabled, the app is published at `https://Marioader1.github.io/pocket-tasks/`.
 
 ## Getting started
 
 You need [Node.js](https://nodejs.org/) 22.12 or newer.
 
 ```sh
-git clone https://github.com/<owner>/pocket-tasks.git
+git clone https://github.com/Marioader1/pocket-tasks.git
 cd pocket-tasks
 npm install
 npm run dev
