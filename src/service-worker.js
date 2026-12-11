@@ -12,6 +12,9 @@ const VERSION = '__VERSION__';
 const PRECACHE = __PRECACHE__;
 const CACHE = `pocket-tasks-${VERSION}`;
 const SHELL = new URL('./', self.location).href;
+// Cached files belong to one build, so match on URL alone. Without ignoreVary a
+// server's Vary header (for example Vary: Origin) can make every lookup miss offline.
+const MATCH = { ignoreVary: true };
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -40,12 +43,12 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     // Any page load inside the app gets the cached app shell.
     event.respondWith(
-      caches.open(CACHE).then((cache) => cache.match(SHELL).then((cached) => cached || fetch(request))),
+      caches.open(CACHE).then((cache) => cache.match(SHELL, MATCH).then((cached) => cached || fetch(request))),
     );
     return;
   }
 
   event.respondWith(
-    caches.open(CACHE).then((cache) => cache.match(request).then((cached) => cached || fetch(request))),
+    caches.open(CACHE).then((cache) => cache.match(request, MATCH).then((cached) => cached || fetch(request))),
   );
 });
