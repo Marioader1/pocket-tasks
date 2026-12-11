@@ -35,6 +35,14 @@ Thanks for helping out! Bug reports, ideas and pull requests are all welcome.
 - Keep the app dependency-free at runtime and accessible by keyboard and screen reader.
 - Update the README and `CHANGELOG.md` when behaviour changes.
 
+## Releasing
+
+Releases are automatic. To ship a new version:
+
+1. Bump `version` in `package.json` following [Semantic Versioning](https://semver.org/) (run `npm version <patch|minor|major> --no-git-tag-version` to update the lockfile too).
+2. Move the notes from `[Unreleased]` in `CHANGELOG.md` into a new `## [x.y.z] - YYYY-MM-DD` section.
+3. Merge to `main`. Once CI passes, the Release workflow creates the `vx.y.z` tag and a GitHub Release with those notes and a zip of the built app. It fails with a clear error if the changelog section is missing.
+
 ## Reliability rules
 
 People rely on this app for their daily tasks, so a few rules are firm:

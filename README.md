@@ -86,6 +86,8 @@ The included workflow publishes the app to GitHub Pages:
 
 The deploy workflow then runs on every push to `main`. The build uses relative paths, so `dist/` also works on any other static host.
 
+To host your own copy of a specific version, download the zip from [Releases](https://github.com/Marioader1/pocket-tasks/releases) and serve its contents from any static web server.
+
 ## Contributing
 
 Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and follow the [Code of Conduct](CODE_OF_CONDUCT.md).

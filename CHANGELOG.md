@@ -20,6 +20,7 @@ This release is about being safe to rely on day to day.
 - The app version is shown at the bottom of the page.
 - Real-browser tests in CI, including an offline test.
 - Documented data format and compatibility promise (`docs/data-format.md`).
+- Automatic GitHub Releases, each with a ready-to-host zip of the app, once CI passes.
 
 ### Changed
 
