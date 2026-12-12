@@ -19,7 +19,7 @@ gh api -X PUT repos/Marioader1/pocket-tasks/automated-security-fixes
 What each line does:
 
 1. Sets the description, website link and topics shown on the repository page and in GitHub search, and deletes merged pull request branches automatically.
-2. Turns on **private vulnerability reporting**, which adds the **Report a vulnerability** button that [SECURITY.md](../SECURITY.md) tells people to use.
+2. Turns on **private vulnerability reporting**, which adds a **Report a vulnerability** button on the Security tab. If you turn it on, you can mention the button in [SECURITY.md](../SECURITY.md) alongside the email address.
 3. Turns on **Dependabot alerts** for known vulnerabilities in dependencies.
 4. Turns on **Dependabot security updates**, which open pull requests that fix those vulnerabilities.
 

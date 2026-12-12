@@ -8,7 +8,7 @@ Only the latest version on the `main` branch (and the published GitHub Pages sit
 
 Please **do not** open a public issue for security problems.
 
-Report it privately instead: open the repository's **Security** tab and click **Report a vulnerability** (GitHub private vulnerability reporting). Include steps to reproduce and the impact you expect. We aim to reply within a week.
+Report it privately instead by email to [callmebader20122012@gmail.com](mailto:callmebader20122012@gmail.com), with "Pocket Tasks security" in the subject. Include steps to reproduce and the impact you expect. We aim to reply within a week.
 
 ## Scope
 
